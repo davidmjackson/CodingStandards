@@ -79,7 +79,8 @@ lint_csharp() {
 lint_js() {
   local file="$1" dir; dir="$(dirname "$file")"
   require npx || return 1
-  npx --no -- prettier --write "$file" && ( cd "$dir" && npx --no -- eslint "$file" )
+  # From the file's directory, so npx resolves the project's pinned tools.
+  ( cd "$dir" && npx --no -- prettier --write "$file" && npx --no -- eslint "$file" )
 }
 
 lint_python() {

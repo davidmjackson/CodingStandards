@@ -20,7 +20,9 @@ PLANTED=("$PY_PLANT" "$TS_PLANT" "$TS_FORMAT" "$CS_PLANT")
 # shellcheck source=../sample-repos/prove-lib.sh
 . "$SAMPLES/prove-lib.sh"
 refuse_existing "${PLANTED[@]}"
-trap 'rm -f "${PLANTED[@]}"' EXIT
+# An empty npx cache, so only the samples' own pinned tools can satisfy npx --no.
+export npm_config_cache="$(mktemp -d)"
+trap 'rm -f "${PLANTED[@]}"; rm -rf "$npm_config_cache"' EXIT
 
 # post mode on a single file; returns dispatch.sh's exit code.
 post() { "$DISPATCH" post "$1" >/dev/null 2>&1; }
