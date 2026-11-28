@@ -9,12 +9,13 @@ AI-TagTeam #8 and IAP-reporting-app #21 take the dispatcher from
 a stage review. IAP-reporting-app declares `test-runner = "unittest"`. Each holds a copy,
 so a dispatcher fix here needs copying out again.
 
-## Open: observe outcomes before wider adoption
+## Adoption: phased (David, 2026-11-28)
 
-**David's ruling, 2026-11-11:** observe first. No new repo adopts the standard until the
-next few real changes in the consumers have been watched for review effort, rework
-and gate-induced churn. This restores the 2026-10-30 agreement and holds the scrumpoker
-Pass A. Record what is observed here.
+David chose phased adoption over the 2026-11-11 hold. New projects are scaffolded with the
+standard from day one. Existing repos adopt it through `audit-standards` when they next get
+real work, never as a sweep. **First:** make the dispatcher a pinned dependency rather than
+an unversioned copy, so drift cannot go unnoticed as consumers multiply. The scrumpoker Pass
+A waits for real work there.
 
 **Observed to 2026-11-28 (not complete):** IAP-reporting-app merged about 8 PRs and
 AI-TagTeam about 6, all with green CI, no suppressions added and no lint- or format-driven
