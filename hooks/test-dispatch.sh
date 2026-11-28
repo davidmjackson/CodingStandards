@@ -20,7 +20,9 @@ PLANTED=("$PY_PLANT" "$TS_PLANT" "$TS_FORMAT" "$CS_PLANT")
 # shellcheck source=../sample-repos/prove-lib.sh
 . "$SAMPLES/prove-lib.sh"
 refuse_existing "${PLANTED[@]}"
-trap 'rm -f "${PLANTED[@]}"' EXIT
+# An empty npx cache, so only the samples' own pinned tools can satisfy npx --no.
+export npm_config_cache="$(mktemp -d)"
+trap 'rm -f "${PLANTED[@]}"; rm -rf "$npm_config_cache"' EXIT
 
 # post mode on a single file; returns dispatch.sh's exit code.
 post() { "$DISPATCH" post "$1" >/dev/null 2>&1; }
@@ -46,7 +48,12 @@ fi
 
 echo "== C# (.cs) =="
 CS_SRC="$SAMPLES/csharp-sample/src"
-if command -v dotnet >/dev/null 2>&1 && [ -d "$CS_SRC/obj" ]; then
+# C# is dormant until a project uses it. CI declares that; a missing restore
+# anywhere else is still a failure.
+if [ "${CSHARP_DORMANT:-0}" = 1 ]; then
+  echo "  SKIP  CSHARP_DORMANT=1: C# is dormant until a project uses it"
+  PROVEN=".py and .ts (C# skipped)"
+elif [ -d "$CS_SRC/obj" ]; then
   if post "$CS_SRC/Calculator.cs"; then pass "clean .cs passes"; else fail "clean .cs rejected"; fi
   # Inject a temporary too-many-parameters method so the analyzer trips.
   printf 'namespace Sample;\npublic static class TempBad{public static int M(int a,int b,int c,int d,int e){return a+b+c+d+e;}}\n' > "$CS_PLANT"
@@ -57,7 +64,7 @@ fi
 
 echo
 if [ "$FAILED" -eq 0 ]; then
-  echo "==> Dispatcher proven across .py, .ts, and .cs."
+  echo "==> Dispatcher proven across ${PROVEN:-.py, .ts, and .cs}."
   exit 0
 fi
 echo "==> Dispatcher test FAILED."

@@ -10,6 +10,11 @@
 [tool.ruff]
 extend = "profiles/python/ruff.toml"
 
+# The gate runs only the declared runner and is red without one: "pytest" or
+# "unittest". unittest does not run pytest-style test functions.
+[tool.quality]
+test-runner = "pytest"
+
 # --- Coverage gate (T7): run with `coverage`/`pytest-cov`. ---
 # Without a source, modules that no test imports vanish from the percentage.
 # Packages need an __init__.py to be found, or list them in source explicitly.

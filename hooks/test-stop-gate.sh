@@ -77,9 +77,14 @@ expect_no_output() {
   esac
 }
 
+declare_runner() {
+  printf '[tool.quality]\ntest-runner = "%s"\n' "$2" > "$1/pyproject.toml"
+}
+
 python_project() {
   local project; project="$(new_project)"
   : > "$project/ruff.toml"
+  declare_runner "$project" pytest
   for tool in ruff coverage pytest npx; do stub "$project" "$tool" 0; done
   echo "$project"
 }
@@ -90,7 +95,7 @@ expect_status 0 "python project with every tool passing exits 0"
 expect_output "Full gate green" "reports green"
 
 echo "== Stop: a missing tool is red, never skipped =="
-for tool in ruff coverage npx; do
+for tool in ruff coverage pytest npx; do
   p="$(python_project)"; rm "$p/.stubs/$tool"; run "$p" stop
   expect_status 2 "missing $tool blocks"
   expect_output "$tool" "names $tool"
@@ -101,8 +106,26 @@ echo "== Stop: Python tests, coverage and file length are enforced =="
 p="$(python_project)"; stub_failing_on "$p" coverage run; run "$p" stop
 expect_status 2 "failing tests block"
 
-p="$(python_project)"; rm "$p/.stubs/pytest"; run "$p" stop
-grep -q 'unittest discover' "$p/calls.log" && pass "falls back to unittest without pytest" || fail "unittest not run"
+echo "== Stop: the Python test runner is declared, never guessed =="
+p="$(python_project)"; rm "$p/pyproject.toml"; run "$p" stop
+expect_status 2 "an undeclared test runner blocks"
+expect_output "test-runner" "says how to declare it"
+
+p="$(python_project)"; declare_runner "$p" nose; run "$p" stop
+expect_status 2 "an unknown test runner blocks"
+
+p="$(python_project)"; declare_runner "$p" "pytest unittest"; run "$p" stop
+expect_status 2 "a list of runners is not a runner"
+
+p="$(python_project)"; declare_runner "$p" unittest; rm "$p/.stubs/pytest"; run "$p" stop
+expect_status 0 "a declared unittest runner needs no pytest"
+grep -q 'unittest discover' "$p/calls.log" && pass "runs unittest" || fail "unittest not run"
+
+p="$(python_project)"; declare_runner "$p" unittest
+printf '#!%s\necho "Ran 0 tests in 0.000s"\n' "$BASE_BIN/bash" > "$p/.stubs/coverage"
+run "$p" stop
+expect_status 2 "unittest running zero tests blocks, even on exit 0"
+expect_output "ran no tests" "says no tests ran"
 
 p="$(python_project)"; stub_failing_on "$p" coverage report; run "$p" stop
 expect_status 2 "coverage under threshold blocks"

@@ -91,7 +91,9 @@ step 0, not the literal `$STD`. (Or merge
 `$STD/profiles/python/pyproject-fragment.toml` into `pyproject.toml`.)
 
 Either way, take its `[tool.coverage.run]` section: without a `source`, modules no
-test imports do not count against coverage.
+test imports do not count against coverage. Also take `[tool.quality]` and set
+`test-runner` to `"pytest"` or `"unittest"`, whichever the suite is written for. The
+gate is red without it.
 
 ## 3. Copy the three files every consumer needs
 

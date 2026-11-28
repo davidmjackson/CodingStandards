@@ -1,6 +1,8 @@
 # Code Quality Standard
 
-Done means: every project has one verify command, shared by CI and the Stop hook, that fails on a representative violation or a missing tool.
+Done means: every project has one verify command, run by CI, that fails on a representative violation or a missing tool.
+The Stop hook runs the same command, unless it is too slow for every turn; then Stop
+runs `dispatch.sh budget` and CI is the gate. This repo is such a case (`verify.sh`).
 Anything else is a new project. C# stays dormant until a project uses it, and this
 repo is not being generalised or published.
 

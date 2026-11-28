@@ -40,8 +40,13 @@ trap 'cd "$SAMPLE_DIR" && rm -f "${PLANTED[@]}"' EXIT
 
 echo "==> Packing the shared config and installing from the lockfile"
 mkdir -p vendor
-( cd "$PROFILE" && npm pack --pack-destination "$SAMPLE_DIR/vendor" >/dev/null 2>&1 )
-mv -f vendor/codequalitystandards-eslint-config-*.tgz vendor/eslint-config.tgz
+PACKED="$(mktemp -d)"
+( cd "$PROFILE" && npm pack --pack-destination "$PACKED" >/dev/null 2>&1 ) ||
+  setup_failed "npm pack of the shared config"
+# The fresh directory holds only this run's tarball, so a stale one cannot stand in.
+mv "$PACKED"/codequalitystandards-eslint-config-*.tgz vendor/eslint-config.tgz ||
+  setup_failed "npm pack did not produce codequalitystandards-eslint-config"
+rmdir "$PACKED"
 # npm ci checks the tarball against the lockfile's integrity hash, so a changed
 # profile fails here until the lockfile is refreshed with npm install.
 npm ci --no-audit --no-fund >/dev/null 2>&1 || { echo "npm ci failed: is package-lock.json current?"; exit 2; }
