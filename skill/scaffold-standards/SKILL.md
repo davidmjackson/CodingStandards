@@ -83,12 +83,14 @@ in the test tool's config:
 **Python** — create or extend `ruff.toml`:
 
 ```toml
-extend = "$STD/profiles/python/ruff.toml"
+extend = "../CodingStandards/profiles/python/ruff.toml"
 ```
 
-TOML does not expand shell variables: write the **resolved absolute path** from
-step 0, not the literal `$STD`. (Or merge
-`$STD/profiles/python/pyproject-fragment.toml` into `pyproject.toml`.)
+The path is relative, so it resolves on every machine where the standard is checked out
+beside the repo, and in CI, where the pin step (step 3) checks it out there. If `$STD`
+is not beside the repo, say so and ask before choosing another path: an absolute path
+breaks in CI. (Or merge `$STD/profiles/python/pyproject-fragment.toml` into
+`pyproject.toml`.)
 
 Either way, take its `[tool.coverage.run]` section: without a `source`, modules no
 test imports do not count against coverage. Also take `[tool.quality]` and set
@@ -101,13 +103,16 @@ gate is red without it.
    `{{…}}`: ask for the stop condition and the weight-earning place rather than guessing.
    Never copy `$STD/CLAUDE.md` itself: a copy drifts, and anything in it is inherited.
 2. `$STD/hooks/settings.json` → `.claude/settings.json`.
-3. `$STD/hooks/dispatch.sh` → `hooks/dispatch.sh` (make it executable).
+3. `$STD/hooks/dispatch.sh` → `hooks/dispatch.sh` (make it executable), pinned: write
+   `git -C "$STD" rev-parse HEAD` to `.standards-sha` (a commit pushed to `main`: CI must
+   be able to fetch it) and add the CI step in
+   `$STD/hooks/README.md` ("Pin the copy") before the gate step.
 
 Then run the same gate in CI: `npm run verify` for JS/TS, `hooks/dispatch.sh stop`
 for Python. Hooks only constrain agent sessions.
 
-That is the whole contract: **one dependency reference, three copied files and one
-gate command.** Add nothing else. Any per-repo override needs an ADR (see the standard's
+That is the whole contract: **one dependency reference, three copied files, a pin and
+one gate command.** Add nothing else. Any per-repo override needs an ADR (see the standard's
 Overrides section).
 
 ## 4. Confirm warnings-are-errors is on

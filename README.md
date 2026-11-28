@@ -9,7 +9,7 @@ from it; they do not define their own rules.
 - **Enforcement** is deterministic — every measurable threshold maps to an
   analyzer rule or check that fails a build. Prose is only for judgement calls
   (SOLID, cohesion, God classes), which live in [`CLAUDE.md`](CLAUDE.md).
-- **Adoption** is one dependency reference plus three copied files. Per-repo
+- **Adoption** is one dependency reference plus three copied files and a pin. Per-repo
   overrides need an ADR.
 - **Limits:** the rules approximate each other rather than match exactly; see the
   caveats in `core/THRESHOLDS.md`.
@@ -38,7 +38,7 @@ docs/                     Build brief
 
 ## Consume it in another project
 
-Every project needs **one dependency reference plus three copied files**
+Every project needs **one dependency reference plus three copied files and a pin**
 (`CLAUDE.md`, `.claude/settings.json`, `hooks/dispatch.sh`) and one gate command
 that CI also runs.
 
@@ -89,7 +89,9 @@ imports do not count against coverage. Also take `[tool.quality]` and set `test-
 1. Copy [`templates/CLAUDE.project.md`](templates/CLAUDE.project.md) to the repo root as
    `CLAUDE.md` and fill it in. It points here; never copy this repo's `CLAUDE.md`.
 2. Copy [`hooks/settings.json`](hooks/settings.json) to `.claude/settings.json`.
-3. Copy [`hooks/dispatch.sh`](hooks/dispatch.sh) into `hooks/`.
+3. Copy [`hooks/dispatch.sh`](hooks/dispatch.sh) into `hooks/`, and pin it: write the
+   commit you copied it from to `.standards-sha` and add the CI check in
+   [`hooks/README.md`](hooks/README.md#pin-the-copy).
 
 ### Run the same gate in CI
 
@@ -115,16 +117,17 @@ This repo is designed to be a shared, global dependency:
   ```bash
   cd profiles/typescript && npm publish
   ```
-- **Python** — vendor `profiles/python/ruff.toml` (git submodule or a small
-  fetch step) and `extend` it, since Ruff configs are referenced by path.
+- **Python** — `extend = "../CodingStandards/profiles/python/ruff.toml"`, with this repo
+  checked out beside the consumer. In CI the pin step in
+  [`hooks/README.md`](hooks/README.md#pin-the-copy) checks it out at that path.
 - **Skills** — install them for every project by symlinking into your user
   skills directory:
   ```bash
   ln -s "$PWD/skill/scaffold-standards" ~/.claude/skills/scaffold-standards
   ln -s "$PWD/skill/audit-standards"    ~/.claude/skills/audit-standards
   ```
-- **Hooks** — vendor `hooks/dispatch.sh` and the settings template into each
-  repo (or a shared location referenced by `$CLAUDE_PROJECT_DIR`).
+- **Hooks** — copy `hooks/dispatch.sh` and the settings template into each repo, and
+  pin the copy. It must stay in the tree: a hook file Claude Code cannot find fails open.
 
 ## Prove the gates fire
 
