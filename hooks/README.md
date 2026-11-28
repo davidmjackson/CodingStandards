@@ -29,7 +29,7 @@ hook script and **one** settings entry per event — never one hook per language
 |---|---|
 | C# | build + analyzers + tests; coverage comes from the project's coverlet threshold |
 | JS/TS | `npm run verify`, which owns tests, coverage and duplication; red if the script is missing |
-| Python (`.ruff.toml`, `ruff.toml` or `[tool.ruff]` in `pyproject.toml`) | Ruff check + format, tests under `coverage` (pytest if installed, else unittest), 80% coverage, 400-line modules |
+| Python (`.ruff.toml`, `ruff.toml` or `[tool.ruff]` in `pyproject.toml`) | Ruff check + format, tests under `coverage` with the runner declared as `test-runner` under `[tool.quality]` in `pyproject.toml` (red if undeclared, unavailable, or zero tests ran), 80% coverage, 400-line modules |
 | Without `package.json` | jscpd duplication |
 
 ## How it fails
