@@ -17,6 +17,12 @@ refuse_existing() {
   done
 }
 
+# A setup step that fails stops the proof: a stale venv or tarball must not stand in.
+setup_failed() {
+  echo "Setup failed: $1" >&2
+  exit 2
+}
+
 expect_green() {
   gate
   [ "$GATE_STATUS" -eq 0 ] && { pass "$1"; return; }

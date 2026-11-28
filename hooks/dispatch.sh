@@ -175,8 +175,6 @@ check_module_length() {
 
 # The project declares its runner, so the gate never guesses which tests exist:
 # unittest silently skips pytest-style tests.
-TEST_RUNNERS="pytest unittest"
-
 declared_test_runner() {
   local runner
   runner="$(pyproject_value tool.quality.test-runner)"
@@ -187,9 +185,9 @@ declared_test_runner() {
       return 1 ;;
     *) log "cannot read the declared test runner."; return 1 ;;
   esac
-  case " $TEST_RUNNERS " in
-    *" $runner "*) printf '%s\n' "$runner" ;;
-    *) log "test-runner \"$runner\" is not one of: $TEST_RUNNERS."; return 1 ;;
+  case "$runner" in
+    pytest|unittest) printf '%s\n' "$runner" ;;
+    *) log "test-runner \"$runner\" is not one of: pytest, unittest."; return 1 ;;
   esac
 }
 

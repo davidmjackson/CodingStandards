@@ -114,6 +114,9 @@ expect_output "test-runner" "says how to declare it"
 p="$(python_project)"; declare_runner "$p" nose; run "$p" stop
 expect_status 2 "an unknown test runner blocks"
 
+p="$(python_project)"; declare_runner "$p" "pytest unittest"; run "$p" stop
+expect_status 2 "a list of runners is not a runner"
+
 p="$(python_project)"; declare_runner "$p" unittest; rm "$p/.stubs/pytest"; run "$p" stop
 expect_status 0 "a declared unittest runner needs no pytest"
 grep -q 'unittest discover' "$p/calls.log" && pass "runs unittest" || fail "unittest not run"

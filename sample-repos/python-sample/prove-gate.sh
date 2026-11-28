@@ -59,11 +59,12 @@ refuse_existing "${PLANTED[@]}" "$DUPLICATE_DIR"
 trap 'cd "$SAMPLE_DIR" && rm -f "${PLANTED[@]}" && rmdir "$DUPLICATE_DIR" 2>/dev/null' EXIT
 
 echo "==> Preparing an isolated venv with pinned tools"
-python3 -m venv .venv
+python3 -m venv .venv || setup_failed "python3 -m venv"
 # shellcheck disable=SC1091
-. .venv/bin/activate
-pip install -q --upgrade pip
-pip install -q "ruff==$RUFF_VERSION" "pytest==$PYTEST_VERSION" "coverage==$COVERAGE_VERSION"
+. .venv/bin/activate || setup_failed "venv activation"
+pip install -q --upgrade pip || setup_failed "pip upgrade"
+pip install -q "ruff==$RUFF_VERSION" "pytest==$PYTEST_VERSION" "coverage==$COVERAGE_VERSION" ||
+  setup_failed "pip install of the pinned tools"
 
 echo
 echo "== The real gate: green, red for the intended reason, green again =="
