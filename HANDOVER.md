@@ -15,6 +15,10 @@ next few real changes in the three consumers have been watched for review effort
 and gate-induced churn. This restores the 2026-10-30 agreement and holds the scrumpoker
 Pass A. Record what is observed here.
 
+**Observed to 2026-11-28 (not complete):** IAP-reporting-app merged about 8 PRs and
+AI-TagTeam about 6, all with green CI, no suppressions added and no lint- or format-driven
+commits. crm-reporting2 has not changed. Review effort and rework were not measured.
+
 **scrumpoker audit, 2026-10-30, read-only, no code changed.** 57 real lint findings,
 87 files unformatted, 3.82% duplication, 90.03% line coverage excluding the browser code.
 No `CLAUDE.md` or stop condition.
@@ -24,8 +28,8 @@ No `CLAUDE.md` or stop condition.
 From the 2026-11-11 review (`docs/debates/2026-11-11-code-review-and-security-audit-codingstandards-rep.md`):
 no ShellCheck in CI; T7's value is written twice for Python (the CLI flag wins); `PL`
 brings pylint limits not in `THRESHOLDS.md`; dispatcher copies carry no version marker;
-this repo has no single verify command or Stop hook; `budget` mode does not `cd` to
-`$ROOT`; jscpd is fetched by `npx` at gate time.
+`budget` mode does not `cd` to `$ROOT`; jscpd is fetched by `npx` at gate time.
+From 2026-11-28: no `docs/adr/`, so the T2 ruling lives only in a debate transcript.
 
 ## Open: two sprintboard findings, recorded 2026-08-25, not acted on
 

@@ -16,18 +16,9 @@ from it; they do not define their own rules.
 
 ## The thresholds
 
-Defined once in [`core/THRESHOLDS.md`](core/THRESHOLDS.md); every profile
-implements the same numbers.
-
-| Rule | Limit |
-|---|---|
-| Method / function length | 30 lines |
-| Cyclomatic complexity | 10 per method |
-| Cognitive complexity | 15 per method |
-| Parameters | 4 max |
-| Class / module length | 400 lines (300 is a review target) |
-| Duplication | under 3 percent |
-| Test coverage | 80 percent |
+Seven numbers, defined once in [`core/THRESHOLDS.md`](core/THRESHOLDS.md): function
+length, cyclomatic and cognitive complexity, parameters, module length, duplication and
+coverage. Every profile implements the same numbers.
 
 ## Layout
 
@@ -90,7 +81,8 @@ extend = "<path-to>/profiles/python/ruff.toml"
 
 or merge [`profiles/python/pyproject-fragment.toml`](profiles/python/pyproject-fragment.toml).
 Take its `[tool.coverage.run]` section either way: without a `source`, modules no test
-imports do not count against coverage.
+imports do not count against coverage. Also take `[tool.quality]` and set `test-runner` to
+`"pytest"` or `"unittest"`: the gate is red without it, because unittest skips pytest-style tests.
 
 ### The three files (all stacks)
 
@@ -153,5 +145,5 @@ See each sample's README for what it proves.
 ## Definition of Done
 
 A change is complete only when the formatter is clean, analyzers pass with zero
-warnings, tests pass, coverage is ≥ 80%, and duplication is < 3%. Do not report
+warnings, tests pass, and coverage and duplication are within their thresholds. Do not report
 work complete while any gate is red. Details in [`CLAUDE.md`](CLAUDE.md).
