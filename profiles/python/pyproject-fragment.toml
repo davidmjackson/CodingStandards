@@ -1,14 +1,15 @@
 # Mergeable pyproject.toml fragment for the Python profile.
 #
 # Copy this [tool.ruff] block into a consuming pyproject.toml. It `extend`s the
-# canonical ruff.toml so the thresholds stay defined in exactly one place - set
-# the path to wherever this profile is vendored or installed.
+# canonical ruff.toml so the thresholds stay defined in exactly one place. The
+# path assumes CodingStandards is checked out beside the repo, which is where the
+# CI pin step in hooks/README.md puts it.
 #
 # The gate also enforces file length (T5) and coverage (T7); see the profile
 # README / hooks. Those are not Ruff settings.
 
 [tool.ruff]
-extend = "profiles/python/ruff.toml"
+extend = "../CodingStandards/profiles/python/ruff.toml"
 
 # The gate runs only the declared runner and is red without one: "pytest" or
 # "unittest". unittest does not run pytest-style test functions.

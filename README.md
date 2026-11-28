@@ -117,16 +117,17 @@ This repo is designed to be a shared, global dependency:
   ```bash
   cd profiles/typescript && npm publish
   ```
-- **Python** — vendor `profiles/python/ruff.toml` (git submodule or a small
-  fetch step) and `extend` it, since Ruff configs are referenced by path.
+- **Python** — `extend = "../CodingStandards/profiles/python/ruff.toml"`, with this repo
+  checked out beside the consumer. In CI the pin step in
+  [`hooks/README.md`](hooks/README.md#pin-the-copy) checks it out at that path.
 - **Skills** — install them for every project by symlinking into your user
   skills directory:
   ```bash
   ln -s "$PWD/skill/scaffold-standards" ~/.claude/skills/scaffold-standards
   ln -s "$PWD/skill/audit-standards"    ~/.claude/skills/audit-standards
   ```
-- **Hooks** — vendor `hooks/dispatch.sh` and the settings template into each
-  repo (or a shared location referenced by `$CLAUDE_PROJECT_DIR`).
+- **Hooks** — copy `hooks/dispatch.sh` and the settings template into each repo, and
+  pin the copy. It must stay in the tree: a hook file Claude Code cannot find fails open.
 
 ## Prove the gates fire
 

@@ -63,15 +63,18 @@ hook script and **one** settings entry per event — never one hook per language
 ## Pin the copy
 
 This step fails CI when the copy differs from the pinned commit's dispatcher or cannot
-run as a hook. It also leaves the standard at `../CodingStandards` for a profile that
-`extend`s it, so a Ruff config and the dispatcher share one pin.
+run as a hook. It also leaves the standard at `../CodingStandards`, so a `ruff.toml` with
+`extend = "../CodingStandards/profiles/python/ruff.toml"` shares the pin in CI. Locally that
+path is the checkout beside the repo, at whatever it has checked out; CI is the pinned run.
 
 ```yaml
       - name: Dispatcher matches the pinned standard
         run: |
           set -euo pipefail
           sha="$(cat .standards-sha)"
-          [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::.standards-sha must hold one full commit SHA"; exit 1; }
+          size="$(wc -c < .standards-sha)"
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]] && [ "$size" -le 41 ] || { echo "::error::.standards-sha must hold one full commit SHA on one line"; exit 1; }
+          [ ! -e ../CodingStandards ] || { echo "::error::../CodingStandards already exists"; exit 1; }
           git init -q ../CodingStandards
           git -C ../CodingStandards fetch -q --depth 1 https://github.com/davidmjackson/CodingStandards.git "$sha"
           [ "$(git -C ../CodingStandards rev-parse FETCH_HEAD)" = "$sha" ]

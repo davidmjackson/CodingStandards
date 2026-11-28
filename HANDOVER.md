@@ -4,16 +4,16 @@ Current position only. Prune when an item closes.
 
 ## Consumers
 
-AI-TagTeam and IAP-reporting-app each hold a copy of the dispatcher, pinned by
-`.standards-sha` (`594bd54`; AI-TagTeam #9, IAP-reporting-app #22). Their CI fails when the
-copy differs from the pinned commit. A dispatcher fix here is not live in a consumer until
+AI-TagTeam and IAP-reporting-app each hold a copy of the dispatcher. Once AI-TagTeam #9 and
+IAP-reporting-app #22 merge, each is pinned by `.standards-sha` (`594bd54`), and CI fails
+when the copy differs from the pinned commit. A dispatcher fix here is not live in a consumer until
 that consumer bumps its pin. IAP-reporting-app declares `test-runner = "unittest"`.
 
 ## Adoption: phased (David, 2026-11-28)
 
 David chose phased adoption over the 2026-11-11 hold. New projects are scaffolded with the
 standard from day one. Existing repos adopt it through `audit-standards` when they next get
-real work, never as a sweep. The dispatcher pin, the precondition, is done (see
+real work, never as a sweep. The dispatcher pin is the precondition (see
 Consumers). The scrumpoker Pass A waits for real work there. Neither consumer can block a
 merge on red CI: there is no branch protection, and IAP-reporting-app's plan does not offer it.
 

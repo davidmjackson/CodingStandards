@@ -83,12 +83,14 @@ in the test tool's config:
 **Python** — create or extend `ruff.toml`:
 
 ```toml
-extend = "$STD/profiles/python/ruff.toml"
+extend = "../CodingStandards/profiles/python/ruff.toml"
 ```
 
-TOML does not expand shell variables: write the **resolved absolute path** from
-step 0, not the literal `$STD`. (Or merge
-`$STD/profiles/python/pyproject-fragment.toml` into `pyproject.toml`.)
+The path is relative, so it resolves on every machine where the standard is checked out
+beside the repo, and in CI, where the pin step (step 3) checks it out there. If `$STD`
+is not beside the repo, say so and ask before choosing another path: an absolute path
+breaks in CI. (Or merge `$STD/profiles/python/pyproject-fragment.toml` into
+`pyproject.toml`.)
 
 Either way, take its `[tool.coverage.run]` section: without a `source`, modules no
 test imports do not count against coverage. Also take `[tool.quality]` and set
