@@ -4,9 +4,10 @@ Current position only. Prune when an item closes.
 
 ## Consumers
 
-AI-TagTeam, crm-reporting2 and leadgen-sprint-report run the fail-closed dispatcher from
-`b08bd20`, merged 2026-11-11 with a stage review each. Each holds a copy, so a dispatcher
-fix here needs copying out again.
+AI-TagTeam #8, crm-reporting2 #3 and IAP-reporting-app #21 take the dispatcher from
+`e324957` (declared Python runner, prettier resolved from the file's project), each with
+a stage review. IAP-reporting-app declares `test-runner = "unittest"`. Each holds a copy,
+so a dispatcher fix here needs copying out again.
 
 ## Open: observe outcomes before wider adoption
 
