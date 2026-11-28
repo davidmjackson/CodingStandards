@@ -101,13 +101,16 @@ gate is red without it.
    `{{…}}`: ask for the stop condition and the weight-earning place rather than guessing.
    Never copy `$STD/CLAUDE.md` itself: a copy drifts, and anything in it is inherited.
 2. `$STD/hooks/settings.json` → `.claude/settings.json`.
-3. `$STD/hooks/dispatch.sh` → `hooks/dispatch.sh` (make it executable).
+3. `$STD/hooks/dispatch.sh` → `hooks/dispatch.sh` (make it executable), pinned: write
+   `git -C "$STD" rev-parse HEAD` to `.standards-sha` (a commit pushed to `main`: CI must
+   be able to fetch it) and add the CI step in
+   `$STD/hooks/README.md` ("Pin the copy") before the gate step.
 
 Then run the same gate in CI: `npm run verify` for JS/TS, `hooks/dispatch.sh stop`
 for Python. Hooks only constrain agent sessions.
 
-That is the whole contract: **one dependency reference, three copied files and one
-gate command.** Add nothing else. Any per-repo override needs an ADR (see the standard's
+That is the whole contract: **one dependency reference, three copied files, a pin and
+one gate command.** Add nothing else. Any per-repo override needs an ADR (see the standard's
 Overrides section).
 
 ## 4. Confirm warnings-are-errors is on

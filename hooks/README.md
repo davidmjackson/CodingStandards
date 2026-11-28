@@ -51,10 +51,38 @@ hook script and **one** settings entry per event — never one hook per language
 
 ## Install in a consuming repo
 
-1. Copy `hooks/dispatch.sh` into the repo (or vendor this whole folder).
-2. Copy `settings.json` to `.claude/settings.json`.
-3. Run the same gate in CI: `npm run verify` for JS/TS, `hooks/dispatch.sh stop` for
-   Python.
+1. Copy `hooks/dispatch.sh` into the repo's `hooks/`, executable (git mode 100755).
+   It must stay in the tree: Claude Code treats a hook file it cannot find as a broken
+   hook, not a red gate, so a dispatcher kept outside the tree would fail open.
+2. Write the CodingStandards commit it was copied from, the full 40-character SHA, to
+   `.standards-sha` at the repo root. That file is the only place the pin is written.
+3. Copy `settings.json` to `.claude/settings.json`.
+4. In CI, check the pin first, then run the same gate: `npm run verify` for JS/TS,
+   `hooks/dispatch.sh stop` for Python.
+
+## Pin the copy
+
+This step fails CI when the copy differs from the pinned commit's dispatcher or cannot
+run as a hook. It also leaves the standard at `../CodingStandards` for a profile that
+`extend`s it, so a Ruff config and the dispatcher share one pin.
+
+```yaml
+      - name: Dispatcher matches the pinned standard
+        run: |
+          set -euo pipefail
+          sha="$(cat .standards-sha)"
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::.standards-sha must hold one full commit SHA"; exit 1; }
+          git init -q ../CodingStandards
+          git -C ../CodingStandards fetch -q --depth 1 https://github.com/davidmjackson/CodingStandards.git "$sha"
+          [ "$(git -C ../CodingStandards rev-parse FETCH_HEAD)" = "$sha" ]
+          git -C ../CodingStandards checkout -q FETCH_HEAD
+          cmp hooks/dispatch.sh ../CodingStandards/hooks/dispatch.sh
+          test -x hooks/dispatch.sh || { echo "::error::hooks/dispatch.sh is not executable"; exit 1; }
+          [ "$(git ls-files -s hooks/dispatch.sh | cut -c1-6)" = 100755 ] || { echo "::error::hooks/dispatch.sh must be committed as 100755"; exit 1; }
+```
+
+**To take an update:** copy the new `hooks/dispatch.sh`, write that commit's SHA to
+`.standards-sha`, and open a PR. The step proves the pair matches.
 
 The dispatcher needs the stack's tools: `dotnet`; `npm` and `npx`; or `ruff`,
 `coverage` and `npx`.

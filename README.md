@@ -9,7 +9,7 @@ from it; they do not define their own rules.
 - **Enforcement** is deterministic — every measurable threshold maps to an
   analyzer rule or check that fails a build. Prose is only for judgement calls
   (SOLID, cohesion, God classes), which live in [`CLAUDE.md`](CLAUDE.md).
-- **Adoption** is one dependency reference plus three copied files. Per-repo
+- **Adoption** is one dependency reference plus three copied files and a pin. Per-repo
   overrides need an ADR.
 - **Limits:** the rules approximate each other rather than match exactly; see the
   caveats in `core/THRESHOLDS.md`.
@@ -38,7 +38,7 @@ docs/                     Build brief
 
 ## Consume it in another project
 
-Every project needs **one dependency reference plus three copied files**
+Every project needs **one dependency reference plus three copied files and a pin**
 (`CLAUDE.md`, `.claude/settings.json`, `hooks/dispatch.sh`) and one gate command
 that CI also runs.
 
@@ -89,7 +89,9 @@ imports do not count against coverage. Also take `[tool.quality]` and set `test-
 1. Copy [`templates/CLAUDE.project.md`](templates/CLAUDE.project.md) to the repo root as
    `CLAUDE.md` and fill it in. It points here; never copy this repo's `CLAUDE.md`.
 2. Copy [`hooks/settings.json`](hooks/settings.json) to `.claude/settings.json`.
-3. Copy [`hooks/dispatch.sh`](hooks/dispatch.sh) into `hooks/`.
+3. Copy [`hooks/dispatch.sh`](hooks/dispatch.sh) into `hooks/`, and pin it: write the
+   commit you copied it from to `.standards-sha` and add the CI check in
+   [`hooks/README.md`](hooks/README.md#pin-the-copy).
 
 ### Run the same gate in CI
 
